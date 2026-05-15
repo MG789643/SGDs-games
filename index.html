@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs 性別平權</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body{
+        font-family: "Microsoft JhengHei", sans-serif;
+        overflow:hidden;
+        background:#87CEEB;
+    }
+
+    /* 上方資訊列 */
+    .top-bar{
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        padding:20px 30px;
+        display:flex;
+        justify-content:space-between;
+        z-index:1000;
+        color:white;
+        text-shadow:2px 2px 4px rgba(0,0,0,.5);
+    }
+
+    .title{
+        font-size:32px;
+        font-weight:bold;
+    }
+
+    .score{
+        font-size:28px;
+        font-weight:bold;
+    }
+
+    /* 村莊地圖 */
+    .village{
+        width:100vw;
+        height:100vh;
+        position:relative;
+        background:
+            linear-gradient(#87CEEB 65%, #7ec850 35%);
+    }
+
+    /* 茅草屋 */
+    .house{
+        position:absolute;
+        width:130px;
+        height:120px;
+        cursor:pointer;
+        transition:.3s;
+    }
+
+    .house:hover{
+        transform:scale(1.1);
+    }
+
+    /* 屋頂 */
+    .roof{
+        width:0;
+        height:0;
+        border-left:65px solid transparent;
+        border-right:65px solid transparent;
+        border-bottom:55px solid #D2B48C;
+        margin:auto;
+    }
+
+    /* 房子 */
+    .body{
+        width:100px;
+        height:70px;
+        background:#8B5A2B;
+        margin:auto;
+        border-radius:5px;
+        position:relative;
+    }
+
+    .door{
+        width:25px;
+        height:40px;
+        background:#5C3317;
+        position:absolute;
+        bottom:0;
+        left:50%;
+        transform:translateX(-50%);
+    }
+
+    /* 題目視窗 */
+    .modal{
+        display:none;
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:100%;
+        background:rgba(0,0,0,.6);
+        justify-content:center;
+        align-items:center;
+        z-index:999;
+    }
+
+    .modal-content{
+        background:white;
+        width:500px;
+        max-width:90%;
+        padding:30px;
+        border-radius:20px;
+        text-align:center;
+    }
+
+    .modal-content h2{
+        margin-bottom:20px;
+        color:#333;
+    }
+
+    .option{
+        display:block;
+        width:100%;
+        margin:10px 0;
+        padding:12px;
+        border:none;
+        border-radius:10px;
+        background:#4CAF50;
+        color:white;
+        font-size:18px;
+        cursor:pointer;
+        transition:.3s;
+    }
+
+    .option:hover{
+        background:#2E8B57;
+    }
+
+    /* 結束畫面 */
+    .result{
+        display:none;
+        position:fixed;
+        top:50%;
+        left:50%;
+        transform:translate(-50%,-50%);
+        background:white;
+        padding:40px;
+        border-radius:20px;
+        text-align:center;
+        z-index:2000;
+        box-shadow:0 0 20px rgba(0,0,0,.4);
+    }
+
+    .result h2{
+        margin-bottom:20px;
+    }
+
+    .btn{
+        display:inline-block;
+        padding:12px 25px;
+        margin-top:20px;
+        background:#ff9800;
+        color:white;
+        text-decoration:none;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:18px;
+    }
+
+    .btn:hover{
+        background:#e68900;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- 上方資訊 -->
+<div class="top-bar">
+    <div class="title">SDGs 性別平權</div>
+    <div class="score">
+        答對題數：<span id="score">0</span>
+    </div>
+</div>
+
+<!-- 村莊 -->
+<div class="village" id="village"></div>
+
+<!-- 題目 -->
+<div class="modal" id="questionModal">
+    <div class="modal-content">
+        <h2 id="questionText"></h2>
+        <div id="options"></div>
+    </div>
+</div>
+
+<!-- 結果 -->
+<div class="result" id="resultBox"></div>
+
+<script>
+const questions = [
+{
+    q:"男生和女生應該擁有相同的受教育機會嗎？",
+    options:["是","不是"],
+    answer:"是"
+},
+{
+    q:"女生也可以當工程師嗎？",
+    options:["可以","不可以"],
+    answer:"可以"
+},
+{
+    q:"男生一定比女生更會運動嗎？",
+    options:["一定","不一定"],
+    answer:"不一定"
+},
+{
+    q:"家事只應該由女生負責嗎？",
+    options:["是","不是"],
+    answer:"不是"
+},
+{
+    q:"男生可以選擇護理工作嗎？",
+    options:["可以","不可以"],
+    answer:"可以"
+},
+{
+    q:"性別平權代表每個人都應被公平對待嗎？",
+    options:["是","不是"],
+    answer:"是"
+},
+{
+    q:"女生不能當科學家？",
+    options:["對","錯"],
+    answer:"錯"
+},
+{
+    q:"男生表達情緒是不好的嗎？",
+    options:["是","不是"],
+    answer:"不是"
+},
+{
+    q:"每個人都能自由選擇職業嗎？",
+    options:["可以","不可以"],
+    answer:"可以"
+},
+{
+    q:"性別刻板印象可能造成不公平嗎？",
+    options:["會","不會"],
+    answer:"會"
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const village = document.getElementById("village");
+
+questions.forEach((q,index)=>{
+
+    const house = document.createElement("div");
+    house.className = "house";
+
+    house.style.left =
+        (80 + (index % 5) * 220) + "px";
+
+    house.style.top =
+        (180 + Math.floor(index / 5) * 250) + "px";
+
+    house.innerHTML = `
+        <div class="roof"></div>
+        <div class="body">
+            <div class="door"></div>
+        </div>
+    `;
+
+    house.onclick = () => openQuestion(index, house);
+
+    village.appendChild(house);
+});
+
+function openQuestion(index, house){
+
+    if(house.dataset.done) return;
+
+    const modal =
+        document.getElementById("questionModal");
+
+    const q =
+        questions[index];
+
+    document.getElementById(
+        "questionText"
+    ).innerText = q.q;
+
+    const optionsDiv =
+        document.getElementById("options");
+
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach(option=>{
+
+        const btn =
+            document.createElement("button");
+
+        btn.className = "option";
+        btn.innerText = option;
+
+        btn.onclick = ()=>{
+
+            if(option === q.answer){
+                score++;
+                document.getElementById(
+                    "score"
+                ).innerText = score;
+            }
+
+            house.dataset.done = true;
+            house.style.opacity = "0.5";
+
+            modal.style.display = "none";
+
+            checkFinish();
+        };
+
+        optionsDiv.appendChild(btn);
+    });
+
+    modal.style.display = "flex";
+}
+
+function checkFinish(){
+
+    let answered =
+        document.querySelectorAll(
+            ".house[data-done]"
+        ).length;
+
+    if(answered === 10){
+
+        const resultBox =
+            document.getElementById(
+                "resultBox"
+            );
+
+        if(score < 8){
+
+            resultBox.innerHTML = `
+                <h2>
+                挑戰失敗 😢<br>
+                你答對 ${score} 題<br>
+                請重新挑戰！
+                </h2>
+
+                <button
+                class="btn"
+                onclick="location.reload()">
+                重新挑戰
+                </button>
+            `;
+
+        }else{
+
+            resultBox.innerHTML = `
+                <h2>
+                恭喜過關 🎉<br>
+                你答對 ${score} 題
+                </h2>
+
+                <a
+                class="btn"
+                href="level2.html">
+                前往下一關
+                </a>
+            `;
+        }
+
+        resultBox.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>

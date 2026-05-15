@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs 性別平權 證書</title>
+
+<style>
+body{
+    margin:0;
+    font-family:"Microsoft JhengHei";
+    background:linear-gradient(#cfefff,#ffffff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* 證書外框 */
+.certificate{
+    width:800px;
+    height:550px;
+    background:white;
+    border:10px solid #ff7aa8;
+    border-radius:20px;
+    padding:40px;
+    text-align:center;
+    position:relative;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+/* 標題 */
+.title{
+    font-size:34px;
+    font-weight:bold;
+    color:#ff4f93;
+    margin-top:10px;
+}
+
+/* 副標 */
+.subtitle{
+    font-size:22px;
+    margin-top:10px;
+    color:#555;
+}
+
+/* 名字 */
+.name{
+    font-size:40px;
+    font-weight:bold;
+    margin:40px 0;
+    color:#333;
+    border-bottom:3px solid #ff7aa8;
+    display:inline-block;
+    padding:10px 40px;
+}
+
+/* 輸入區（畫面用） */
+.input-area{
+    margin-top:20px;
+}
+
+input{
+    padding:12px;
+    font-size:18px;
+    border-radius:10px;
+    border:2px solid #ccc;
+    width:250px;
+    text-align:center;
+}
+
+/* 按鈕 */
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    background:#ff7aa8;
+    color:white;
+    cursor:pointer;
+}
+
+/* 裝飾 */
+.badge{
+    position:absolute;
+    top:20px;
+    right:20px;
+    font-size:50px;
+}
+
+/* 列印設定 */
+@media print {
+
+    body{
+        background:white;
+    }
+
+    .input-area,
+    button{
+        display:none;
+    }
+
+    .certificate{
+        box-shadow:none;
+        border:10px solid #ff7aa8;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="certificate">
+
+    <div class="badge">🏆</div>
+
+    <div class="title">SDGs 性別平權小達人</div>
+    <div class="subtitle">學習成就證書</div>
+
+    <div style="margin-top:40px;font-size:20px;color:#666;">
+        茲證明以下學習者已完成「性別平權挑戰遊戲」
+    </div>
+
+    <div class="name" id="nameText">（請輸入姓名）</div>
+
+    <div class="input-area">
+        <input type="text" id="nameInput" placeholder="請輸入你的姓名">
+        <br>
+        <button onclick="generate()">產生證書</button>
+        <button onclick="printCert()">下載 / 列印</button>
+    </div>
+
+    <div style="position:absolute;bottom:30px;width:100%;left:0;font-size:14px;color:#999;">
+        SDGs Goal 5 Gender Equality
+    </div>
+
+</div>
+
+<script>
+
+function generate(){
+    const name = document.getElementById("nameInput").value;
+
+    if(name.trim()===""){
+        alert("請輸入姓名！");
+        return;
+    }
+
+    document.getElementById("nameText").innerText = name;
+}
+
+/* 列印 */
+function printCert(){
+
+    const name = document.getElementById("nameInput").value;
+
+    if(name.trim()===""){
+        alert("請先輸入姓名！");
+        return;
+    }
+
+    document.getElementById("nameText").innerText = name;
+
+    setTimeout(()=>{
+        window.print();
+    },200);
+}
+
+</script>
+
+</body>
+</html>
